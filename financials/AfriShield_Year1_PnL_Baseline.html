@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AfriShield — Year 1 P&L Baseline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --g50: #EAF7F1;
+  --g600: #0F7248;
+  --g800: #073F27;
+  --n900: #14140F;
+  --n100: #F4F3EE;
+  --white: #FFFFFF;
+  --amber: #D97706;
+  --red: #DC2626;
+  --blue: #2563EB;
+  --purple: #7C3AED;
+  --shadow-sm: 0 1px 2px rgba(20,20,15,0.06);
+  --shadow-md: 0 4px 12px rgba(20,20,15,0.08);
+  --shadow-lg: 0 8px 24px rgba(20,20,15,0.12);
+  --radius: 12px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 15px; scroll-behavior: smooth; }
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  background: var(--n100);
+  color: var(--n900);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+h1, h2, h3, h4, h5, h6 { font-family: 'Sora', system-ui, sans-serif; line-height: 1.3; }
+
+/* Header */
+.header {
+  background: linear-gradient(135deg, var(--g800) 0%, var(--g600) 100%);
+  color: var(--white);
+  padding: 2.5rem 2rem 2rem;
+  position: relative;
+  overflow: hidden;
+}
+.header::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -10%;
+  width: 400px;
+  height: 400px;
+  background: radial-gradient(circle, rgba(255,255,255,0.06) 0%, transparent 70%);
+  border-radius: 50%;
+}
+.header-inner { max-width: 1200px; margin: 0 auto; position: relative; z-index: 1; }
+.header h1 { font-size: 2rem; font-weight: 800; margin-bottom: 0.25rem; letter-spacing: -0.5px; }
+.header .subtitle { font-size: 1rem; opacity: 0.85; font-weight: 400; }
+.badge {
+  display: inline-block;
+  background: rgba(255,255,255,0.15);
+  border: 1px solid rgba(255,255,255,0.25);
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-top: 0.75rem;
+}
+
+/* Disclaimer */
+.disclaimer {
+  max-width: 1200px;
+  margin: 1rem auto 0;
+  padding: 0.75rem 1rem;
+  background: #FEF3C7;
+  border: 1px solid #F59E0B;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  color: #92400E;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+.disclaimer svg { flex-shrink: 0; margin-top: 2px; }
+
+/* Navigation Tabs */
+.nav-container {
+  max-width: 1200px;
+  margin: 1.5rem auto 0;
+  padding: 0 1rem;
+}
+.tabs {
+  display: flex;
+  gap: 0.25rem;
+  background: var(--white);
+  border-radius: var(--radius);
+  padding: 0.3rem;
+  box-shadow: var(--shadow-sm);
+  overflow-x: auto;
+}
+.tab {
+  padding: 0.6rem 1.25rem;
+  border: none;
+  background: transparent;
+  font-family: 'Sora', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--n900);
+  opacity: 0.55;
+  cursor: pointer;
+  border-radius: 8px;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+.tab:hover { opacity: 0.8; background: var(--g50); }
+.tab.active { background: var(--g600); color: var(--white); opacity: 1; }
+
+/* Content */
+.content { max-width: 1200px; margin: 1.5rem auto 3rem; padding: 0 1rem; }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* Cards */
+.card {
+  background: var(--white);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  padding: 1.5rem;
+  margin-bottom: 1.25rem;
+  border: 1px solid rgba(20,20,15,0.05);
+}
+.card-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--g800);
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* KPI Grid */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+.kpi-card {
+  background: var(--white);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  box-shadow: var(--shadow-md);
+  border-left: 4px solid var(--g600);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.kpi-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+.kpi-card.spend { border-left-color: var(--amber); }
+.kpi-card.roas { border-left-color: var(--blue); }
+.kpi-card.net { border-left-color: var(--purple); }
+.kpi-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #6B7280;
+  margin-bottom: 0.35rem;
+}
+.kpi-value {
+  font-family: 'Sora', sans-serif;
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: var(--n900);
+}
+.kpi-sub {
+  font-size: 0.8rem;
+  color: #9CA3AF;
+  margin-top: 0.25rem;
+}
+
+/* Chart containers */
+.chart-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+}
+@media (max-width: 768px) {
+  .chart-row { grid-template-columns: 1fr; }
+}
+.chart-wrap { position: relative; width: 100%; }
+.chart-wrap canvas { width: 100% !important; }
+
+/* Revenue table */
+.rev-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.rev-table th {
+  text-align: left;
+  padding: 0.75rem 1rem;
+  font-family: 'Sora', sans-serif;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--g800);
+  background: var(--g50);
+  border-bottom: 2px solid var(--g600);
+}
+.rev-table th:not(:first-child) { text-align: right; }
+.rev-table td {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid #F3F4F6;
+}
+.rev-table td:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
+.rev-table tr:last-child td { border-bottom: none; }
+.rev-table .total-row td {
+  font-weight: 700;
+  font-family: 'Sora', sans-serif;
+  background: var(--g50);
+  border-top: 2px solid var(--g600);
+}
+
+/* Benchmark cards */
+.bench-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.25rem;
+}
+.bench-card {
+  background: var(--white);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid rgba(20,20,15,0.06);
+}
+.bench-card h4 {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--g800);
+  margin-bottom: 0.75rem;
+}
+.bench-card ul { list-style: none; padding: 0; }
+.bench-card li {
+  padding: 0.4rem 0;
+  font-size: 0.85rem;
+  border-bottom: 1px solid #F3F4F6;
+  display: flex;
+  justify-content: space-between;
+}
+.bench-card li:last-child { border-bottom: none; }
+.bench-val { font-weight: 600; color: var(--g600); }
+
+/* Footer */
+.footer {
+  max-width: 1200px;
+  margin: 0 auto 2rem;
+  padding: 1.5rem 1rem;
+  text-align: center;
+  font-size: 0.75rem;
+  color: #9CA3AF;
+  border-top: 1px solid #E5E7EB;
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <h1>AfriShield</h1>
+    <p class="subtitle">Year 1 Profit & Loss Statement — Baseline Projection</p>
+    <span class="badge">Baseline Document</span>
+  </div>
+</div>
+
+<div class="disclaimer">
+  <svg width="16" height="16" viewBox="0 0 20 20" fill="#92400E"><path d="M10 2a8 8 0 100 16 8 8 0 000-16zm0 3a1 1 0 011 1v4a1 1 0 01-2 0V6a1 1 0 011-1zm0 8a1 1 0 100 2 1 1 0 000-2z"/></svg>
+  <span><strong>Baseline</strong> — EA/AI SEO mix split is a modeling assumption until real client data corrects it. This document establishes projected figures for Year 1 operations and will be updated as actuals replace estimates.</span>
+</div>
+
+<div class="nav-container">
+  <div class="tabs" role="tablist">
+    <button class="tab active" data-tab="summary" role="tab">Summary</button>
+    <button class="tab" data-tab="revenue" role="tab">Revenue Breakdown</button>
+    <button class="tab" data-tab="spend" role="tab">Spend Analysis</button>
+    <button class="tab" data-tab="monthly" role="tab">Monthly Trends</button>
+    <button class="tab" data-tab="benchmarks" role="tab">Benchmarks</button>
+  </div>
+</div>
+
+<div class="content">
+
+  <!-- SUMMARY TAB -->
+  <div id="summary" class="tab-panel active">
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Revenue</div>
+        <div class="kpi-value">$57,093</div>
+        <div class="kpi-sub">Year 1 projected across 4 lines</div>
+      </div>
+      <div class="kpi-card spend">
+        <div class="kpi-label">Total Spend</div>
+        <div class="kpi-value">$3,004</div>
+        <div class="kpi-sub">All channels combined</div>
+      </div>
+      <div class="kpi-card roas">
+        <div class="kpi-label">Blended ROAS</div>
+        <div class="kpi-value">19.0x</div>
+        <div class="kpi-sub">Return on ad spend</div>
+      </div>
+      <div class="kpi-card net">
+        <div class="kpi-label">Net (Revenue - Spend)</div>
+        <div class="kpi-value">$54,089</div>
+        <div class="kpi-sub">Before fixed costs / overhead</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <svg width="18" height="18" viewBox="0 0 20 20" fill="var(--g600)"><path d="M2 10a8 8 0 1116 0 8 8 0 01-16 0zm8-6a6 6 0 100 12 6 6 0 000-12z"/><path d="M10 6a1 1 0 011 1v3h2a1 1 0 010 2H10a1 1 0 01-1-1V7a1 1 0 011-1z"/></svg>
+        Revenue by Business Line
+      </div>
+      <table class="rev-table">
+        <thead>
+          <tr>
+            <th>Business Line</th>
+            <th>Annual Revenue</th>
+            <th>% of Total</th>
+            <th>Avg Contract</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Consumer (B2C Fraud Detection)</td>
+            <td>$14,400</td>
+            <td>25.2%</td>
+            <td>$10/mo</td>
+          </tr>
+          <tr>
+            <td>B2B Cyber Security</td>
+            <td>$18,000</td>
+            <td>31.5%</td>
+            <td>$9,000/yr</td>
+          </tr>
+          <tr>
+            <td>AI SEO Services</td>
+            <td>$13,893</td>
+            <td>24.3%</td>
+            <td>$1,158/mo</td>
+          </tr>
+          <tr>
+            <td>EA (Executive Assistant) Services</td>
+            <td>$10,800</td>
+            <td>18.9%</td>
+            <td>$900/mo</td>
+          </tr>
+          <tr class="total-row">
+            <td>Total</td>
+            <td>$57,093</td>
+            <td>100%</td>
+            <td>—</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <svg width="18" height="18" viewBox="0 0 20 20" fill="var(--g600)"><path d="M3 3a1 1 0 000 2v8a2 2 0 002 2h2.586l-1.293 1.293a1 1 0 101.414 1.414L10 15.414l2.293 2.293a1 1 0 001.414-1.414L12.414 15H15a2 2 0 002-2V5a1 1 0 100-2H3zm11 4a1 1 0 10-2 0v4a1 1 0 102 0V7zm-3 1a1 1 0 10-2 0v3a1 1 0 102 0V8zM8 9a1 1 0 00-2 0v2a1 1 0 102 0V9z"/></svg>
+        Key Metrics at a Glance
+      </div>
+      <div class="chart-wrap" style="max-width: 700px; margin: 0 auto;">
+        <canvas id="summaryBar"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- REVENUE BREAKDOWN TAB -->
+  <div id="revenue" class="tab-panel">
+    <div class="card">
+      <div class="card-title">Revenue Distribution by Business Line</div>
+      <div class="chart-row">
+        <div class="chart-wrap"><canvas id="revenueBar"></canvas></div>
+        <div class="chart-wrap"><canvas id="revenuePie"></canvas></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Revenue Line Details</div>
+      <table class="rev-table">
+        <thead>
+          <tr><th>Line</th><th>Monthly</th><th>Quarterly</th><th>Annual</th><th>Notes</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Consumer (B2C)</td>
+            <td>$1,200</td>
+            <td>$3,600</td>
+            <td>$14,400</td>
+            <td style="text-align:left; font-size:0.8rem; color:#6B7280">~120 users at $10/mo, growing</td>
+          </tr>
+          <tr>
+            <td>B2B Cyber</td>
+            <td>$1,500</td>
+            <td>$4,500</td>
+            <td>$18,000</td>
+            <td style="text-align:left; font-size:0.8rem; color:#6B7280">2 enterprise contracts at $9K/yr</td>
+          </tr>
+          <tr>
+            <td>AI SEO</td>
+            <td>$1,158</td>
+            <td>$3,473</td>
+            <td>$13,893</td>
+            <td style="text-align:left; font-size:0.8rem; color:#6B7280">Modeled split — assumption*</td>
+          </tr>
+          <tr>
+            <td>EA Services</td>
+            <td>$900</td>
+            <td>$2,700</td>
+            <td>$10,800</td>
+            <td style="text-align:left; font-size:0.8rem; color:#6B7280">Modeled split — assumption*</td>
+          </tr>
+          <tr class="total-row">
+            <td>Total</td>
+            <td>$4,758</td>
+            <td>$14,273</td>
+            <td>$57,093</td>
+            <td></td>
+          </tr>
+        </tbody>
+      </table>
+      <p style="font-size: 0.75rem; color: #9CA3AF; margin-top: 0.75rem;">* EA/AI SEO split is a modeling assumption and will be corrected when real client data is available.</p>
+    </div>
+  </div>
+
+  <!-- SPEND ANALYSIS TAB -->
+  <div id="spend" class="tab-panel">
+    <div class="kpi-grid">
+      <div class="kpi-card spend">
+        <div class="kpi-label">Total Marketing Spend</div>
+        <div class="kpi-value">$3,004</div>
+        <div class="kpi-sub">Year 1 all channels</div>
+      </div>
+      <div class="kpi-card roas">
+        <div class="kpi-label">Blended ROAS</div>
+        <div class="kpi-value">19.0x</div>
+        <div class="kpi-sub">$57,093 / $3,004</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Cost per Dollar Revenue</div>
+        <div class="kpi-value">$0.053</div>
+        <div class="kpi-sub">5.3 cents per revenue dollar</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Spend Breakdown by Channel</div>
+      <div class="chart-row">
+        <div class="chart-wrap"><canvas id="spendPie"></canvas></div>
+        <div>
+          <table class="rev-table">
+            <thead>
+              <tr><th>Channel</th><th>Spend</th><th>% of Total</th><th>Est. ROAS</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Paid Ads (Google/Meta)</td><td>$1,200</td><td>39.9%</td><td>8.5x</td></tr>
+              <tr><td>Organic Content</td><td>$600</td><td>20.0%</td><td>28.0x</td></tr>
+              <tr><td>Email Marketing</td><td>$504</td><td>16.8%</td><td>35.0x</td></tr>
+              <tr><td>Referral Program</td><td>$400</td><td>13.3%</td><td>22.0x</td></tr>
+              <tr><td>Partner / BD</td><td>$300</td><td>10.0%</td><td>18.0x</td></tr>
+              <tr class="total-row"><td>Total</td><td>$3,004</td><td>100%</td><td>19.0x</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MONTHLY TRENDS TAB -->
+  <div id="monthly" class="tab-panel">
+    <div class="card">
+      <div class="card-title">Monthly Revenue Trajectory (Projected)</div>
+      <div class="chart-wrap" style="max-height: 400px;">
+        <canvas id="monthlyLine"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Monthly Breakdown</div>
+      <div style="overflow-x: auto;">
+        <table class="rev-table" id="monthlyTable">
+          <thead>
+            <tr>
+              <th>Month</th><th>Consumer</th><th>B2B Cyber</th><th>AI SEO</th><th>EA</th><th>Total</th><th>Cumulative</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- BENCHMARKS TAB -->
+  <div id="benchmarks" class="tab-panel">
+    <div class="card">
+      <div class="card-title">
+        <svg width="18" height="18" viewBox="0 0 20 20" fill="var(--g600)"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"/></svg>
+        African Fraud-Detection Funding Context
+      </div>
+      <div class="bench-grid">
+        <div class="bench-card">
+          <h4>Periculum (Nigeria)</h4>
+          <ul>
+            <li><span>Seed Round</span><span class="bench-val">$1.1M (2022)</span></li>
+            <li><span>Focus</span><span class="bench-val">Credit risk / alt data</span></li>
+            <li><span>Market</span><span class="bench-val">West Africa</span></li>
+            <li><span>Relevance</span><span class="bench-val">Fraud-adjacent fintech</span></li>
+          </ul>
+        </div>
+        <div class="bench-card">
+          <h4>Youverify (Nigeria)</h4>
+          <ul>
+            <li><span>Series A</span><span class="bench-val">$5M (2023)</span></li>
+            <li><span>Focus</span><span class="bench-val">KYC / identity verification</span></li>
+            <li><span>Market</span><span class="bench-val">Pan-African</span></li>
+            <li><span>Relevance</span><span class="bench-val">Fraud prevention infra</span></li>
+          </ul>
+        </div>
+        <div class="bench-card">
+          <h4>AfriShield Position</h4>
+          <ul>
+            <li><span>Stage</span><span class="bench-val">Pre-seed / Bootstrap</span></li>
+            <li><span>Y1 Revenue</span><span class="bench-val">$57,093</span></li>
+            <li><span>Funding Raised</span><span class="bench-val">$0 (self-funded)</span></li>
+            <li><span>Advantage</span><span class="bench-val">Lean unit economics</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">South Africa Institutional Security Spend</div>
+      <div class="bench-grid">
+        <div class="bench-card">
+          <h4>SA Enterprise Avg Security Contract</h4>
+          <ul>
+            <li><span>Typical annual spend</span><span class="bench-val">~$108,000/yr</span></li>
+            <li><span>SME segment</span><span class="bench-val">$24K-$60K/yr</span></li>
+            <li><span>Enterprise segment</span><span class="bench-val">$108K-$500K+/yr</span></li>
+          </ul>
+        </div>
+        <div class="bench-card">
+          <h4>AfriShield B2B Pricing</h4>
+          <ul>
+            <li><span>Current contract value</span><span class="bench-val">$9,000/yr</span></li>
+            <li><span>vs. SA institutional avg</span><span class="bench-val">8.3% of $108K</span></li>
+            <li><span>Upside potential</span><span class="bench-val">12x room to grow</span></li>
+            <li><span>Strategy</span><span class="bench-val">Land-and-expand pricing</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">AI SEO & EA Market Pricing Benchmarks</div>
+      <div class="bench-grid">
+        <div class="bench-card">
+          <h4>AI SEO Market Rates</h4>
+          <ul>
+            <li><span>US agency retainer</span><span class="bench-val">$3,000-$10,000/mo</span></li>
+            <li><span>Freelancer rate</span><span class="bench-val">$1,000-$3,000/mo</span></li>
+            <li><span>AI-augmented (new tier)</span><span class="bench-val">$500-$2,000/mo</span></li>
+            <li><span>AfriShield positioning</span><span class="bench-val">~$1,158/mo</span></li>
+          </ul>
+        </div>
+        <div class="bench-card">
+          <h4>EA Services Market Rates</h4>
+          <ul>
+            <li><span>US-based EA</span><span class="bench-val">$2,500-$5,000/mo</span></li>
+            <li><span>Offshore EA</span><span class="bench-val">$800-$2,000/mo</span></li>
+            <li><span>AI-assisted EA</span><span class="bench-val">$500-$1,500/mo</span></li>
+            <li><span>AfriShield positioning</span><span class="bench-val">~$900/mo</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">
+  AfriShield Year 1 P&L Baseline &mdash; Confidential &mdash; Generated for internal planning purposes
+</div>
+
+<script>
+// Tab switching
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById(tab.dataset.tab).classList.add('active');
+  });
+});
+
+// Chart defaults
+Chart.defaults.font.family = "'Inter', sans-serif";
+Chart.defaults.color = '#6B7280';
+const G600 = '#0F7248', G800 = '#073F27', G50 = '#EAF7F1';
+
+// Summary bar
+new Chart(document.getElementById('summaryBar'), {
+  type: 'bar',
+  data: {
+    labels: ['Consumer B2C', 'B2B Cyber', 'AI SEO', 'EA Services'],
+    datasets: [{
+      label: 'Annual Revenue ($)',
+      data: [14400, 18000, 13893, 10800],
+      backgroundColor: [G600, G800, '#0E9F6E', '#34D399'],
+      borderRadius: 6,
+      barPercentage: 0.6
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: ctx => '$' + ctx.parsed.y.toLocaleString() } }
+    },
+    scales: {
+      y: { beginAtZero: true, ticks: { callback: v => '$' + (v/1000) + 'K' }, grid: { color: '#F3F4F6' } },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+// Revenue charts
+new Chart(document.getElementById('revenueBar'), {
+  type: 'bar',
+  data: {
+    labels: ['Consumer', 'B2B Cyber', 'AI SEO', 'EA Services'],
+    datasets: [{
+      label: 'Revenue',
+      data: [14400, 18000, 13893, 10800],
+      backgroundColor: ['#0F7248', '#073F27', '#0E9F6E', '#34D399'],
+      borderRadius: 6,
+      barPercentage: 0.65
+    }]
+  },
+  options: {
+    responsive: true, indexAxis: 'y',
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: ctx => '$' + ctx.parsed.x.toLocaleString() } }
+    },
+    scales: {
+      x: { beginAtZero: true, ticks: { callback: v => '$' + (v/1000) + 'K' }, grid: { color: '#F3F4F6' } },
+      y: { grid: { display: false } }
+    }
+  }
+});
+
+new Chart(document.getElementById('revenuePie'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Consumer B2C', 'B2B Cyber', 'AI SEO', 'EA Services'],
+    datasets: [{
+      data: [14400, 18000, 13893, 10800],
+      backgroundColor: ['#0F7248', '#073F27', '#0E9F6E', '#34D399'],
+      borderWidth: 2, borderColor: '#fff'
+    }]
+  },
+  options: {
+    responsive: true, cutout: '55%',
+    plugins: {
+      legend: { position: 'bottom', labels: { padding: 16, usePointStyle: true, pointStyle: 'circle' } },
+      tooltip: { callbacks: { label: ctx => ctx.label + ': $' + ctx.parsed.toLocaleString() + ' (' + ((ctx.parsed/57093)*100).toFixed(1) + '%)' } }
+    }
+  }
+});
+
+// Spend pie
+new Chart(document.getElementById('spendPie'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Paid Ads', 'Organic', 'Email', 'Referral', 'Partner/BD'],
+    datasets: [{
+      data: [1200, 600, 504, 400, 300],
+      backgroundColor: ['#D97706', '#0F7248', '#2563EB', '#7C3AED', '#EC4899'],
+      borderWidth: 2, borderColor: '#fff'
+    }]
+  },
+  options: {
+    responsive: true, cutout: '55%',
+    plugins: {
+      legend: { position: 'bottom', labels: { padding: 16, usePointStyle: true, pointStyle: 'circle' } },
+      tooltip: { callbacks: { label: ctx => ctx.label + ': $' + ctx.parsed.toLocaleString() } }
+    }
+  }
+});
+
+// Monthly data — ramp model
+const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const ramp = [0.6, 0.65, 0.7, 0.8, 0.85, 0.95, 1.0, 1.05, 1.1, 1.2, 1.3, 1.35];
+const base = { consumer: 1200, b2b: 1500, seo: 1158, ea: 900 };
+const mData = { consumer: [], b2b: [], seo: [], ea: [], total: [], cumulative: [] };
+let cum = 0;
+ramp.forEach(r => {
+  const c = Math.round(base.consumer * r);
+  const b = Math.round(base.b2b * r);
+  const s = Math.round(base.seo * r);
+  const e = Math.round(base.ea * r);
+  const t = c + b + s + e;
+  cum += t;
+  mData.consumer.push(c); mData.b2b.push(b); mData.seo.push(s); mData.ea.push(e);
+  mData.total.push(t); mData.cumulative.push(cum);
+});
+
+new Chart(document.getElementById('monthlyLine'), {
+  type: 'line',
+  data: {
+    labels: months,
+    datasets: [
+      { label: 'Consumer', data: mData.consumer, borderColor: '#0F7248', backgroundColor: 'rgba(15,114,72,0.1)', fill: true, tension: 0.3 },
+      { label: 'B2B Cyber', data: mData.b2b, borderColor: '#073F27', backgroundColor: 'rgba(7,63,39,0.1)', fill: true, tension: 0.3 },
+      { label: 'AI SEO', data: mData.seo, borderColor: '#0E9F6E', backgroundColor: 'rgba(14,159,110,0.1)', fill: true, tension: 0.3 },
+      { label: 'EA Services', data: mData.ea, borderColor: '#34D399', backgroundColor: 'rgba(52,211,153,0.1)', fill: true, tension: 0.3 }
+    ]
+  },
+  options: {
+    responsive: true,
+    interaction: { mode: 'index', intersect: false },
+    plugins: {
+      legend: { position: 'bottom', labels: { padding: 16, usePointStyle: true } },
+      tooltip: { callbacks: { label: ctx => ctx.dataset.label + ': $' + ctx.parsed.y.toLocaleString() } }
+    },
+    scales: {
+      y: { beginAtZero: true, ticks: { callback: v => '$' + v.toLocaleString() }, grid: { color: '#F3F4F6' } },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+// Monthly table
+const tbody = document.querySelector('#monthlyTable tbody');
+months.forEach((m, i) => {
+  const tr = document.createElement('tr');
+  if (i === 11) tr.classList.add('total-row');
+  tr.innerHTML = `<td>${m}</td><td>$${mData.consumer[i].toLocaleString()}</td><td>$${mData.b2b[i].toLocaleString()}</td><td>$${mData.seo[i].toLocaleString()}</td><td>$${mData.ea[i].toLocaleString()}</td><td><strong>$${mData.total[i].toLocaleString()}</strong></td><td>$${mData.cumulative[i].toLocaleString()}</td>`;
+  tbody.appendChild(tr);
+});
+// Totals row
+const totRow = document.createElement('tr');
+totRow.classList.add('total-row');
+const sumC = mData.consumer.reduce((a,b)=>a+b,0), sumB = mData.b2b.reduce((a,b)=>a+b,0),
+      sumS = mData.seo.reduce((a,b)=>a+b,0), sumE = mData.ea.reduce((a,b)=>a+b,0),
+      sumT = mData.total.reduce((a,b)=>a+b,0);
+totRow.innerHTML = `<td><strong>Total</strong></td><td>$${sumC.toLocaleString()}</td><td>$${sumB.toLocaleString()}</td><td>$${sumS.toLocaleString()}</td><td>$${sumE.toLocaleString()}</td><td><strong>$${sumT.toLocaleString()}</strong></td><td>—</td>`;
+tbody.appendChild(totRow);
+</script>
+</body>
+</html>

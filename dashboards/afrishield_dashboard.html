@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AfriShield — Operations Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1" integrity="sha384-jb8JQMbMoBUzgWatfe6COACi2ljcDdZQ2OxczGA3bGNeWe+6DChMTBJemed7ZnvJ" crossorigin="anonymous"></script>
+<style>
+  :root{
+    --g50:#EAF7F1; --g100:#C7EBDA; --g300:#5CBE91; --g600:#0F7248; --g700:#0A5936; --g800:#073F27;
+    --neutral-100:#F4F3EE; --neutral-900:#14140F;
+    --red-100:#F9DADD; --red-600:#D9364A;
+    --bg:#FBFAF6; --card:#FFFFFF; --border:#E4E1D6; --text:#14140F; --text-sec:#5B5A52; --text-mut:#8B8A80;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.5;}
+  .display{font-family:'Segoe UI',-apple-system,sans-serif; font-weight:700;}
+  .wrap{max-width:1320px; margin:0 auto; padding:20px;}
+  header{background:var(--neutral-900); color:#fff; padding:24px 28px; border-radius:12px; margin-bottom:18px; display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:16px;}
+  header .eyebrow{font-size:11px; text-transform:uppercase; letter-spacing:.12em; color:var(--g300); font-weight:700;}
+  header h1{font-size:24px; font-weight:700; margin-top:4px;}
+  header p{color:#B8B6AC; font-size:13px; margin-top:6px; max-width:520px;}
+  .status-pills{display:flex; gap:8px; flex-wrap:wrap;}
+  .pill{font-size:12px; padding:6px 12px; border-radius:20px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); display:flex; align-items:center; gap:6px; white-space:nowrap;}
+  .dot{width:7px; height:7px; border-radius:50%; display:inline-block;}
+  .dot.on{background:var(--g300);} .dot.off{background:var(--text-mut);}
+
+  .alert{background:var(--g50); border:1px solid var(--g100); border-left:4px solid var(--g600); border-radius:10px; padding:16px 20px; margin-bottom:18px; font-size:13.5px; color:var(--g800);}
+  .alert b{color:var(--g700);}
+
+  .kpi-row{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; margin-bottom:18px;}
+  .kpi-card{background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px 20px;}
+  .kpi-label{font-size:11.5px; color:var(--text-mut); text-transform:uppercase; letter-spacing:.06em; font-weight:600; margin-bottom:6px;}
+  .kpi-value{font-size:26px; font-weight:700;}
+  .kpi-note{font-size:11.5px; color:var(--text-mut); margin-top:4px;}
+
+  .grid2{display:grid; grid-template-columns:1.3fr 1fr; gap:14px; margin-bottom:14px;}
+  .grid3{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:14px;}
+  @media(max-width:900px){.grid2,.grid3{grid-template-columns:1fr;}}
+
+  .card{background:var(--card); border:1px solid var(--border); border-radius:12px; padding:20px;}
+  .card h2{font-size:15px; font-weight:700; margin-bottom:4px;}
+  .card .sub{font-size:12px; color:var(--text-mut); margin-bottom:14px;}
+  .empty-chart{height:220px; display:flex; flex-direction:column; align-items:center; justify-content:center; color:var(--text-mut); font-size:13px; border:1px dashed var(--border); border-radius:8px; text-align:center; padding:20px;}
+  .empty-chart .big{font-size:28px; margin-bottom:6px; color:var(--border);}
+  canvas{max-height:220px;}
+
+  table{width:100%; border-collapse:collapse; font-size:13px;}
+  th{text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:.04em; color:var(--text-mut); padding:8px 10px; border-bottom:1px solid var(--border);}
+  td{padding:10px 10px; border-bottom:1px solid var(--border); vertical-align:top;}
+  tr:last-child td{border-bottom:none;}
+  .tag{display:inline-block; font-size:10.5px; font-weight:600; padding:2px 8px; border-radius:20px; background:var(--g50); color:var(--g700);}
+  .tag.red{background:var(--red-100); color:var(--red-600);}
+
+  .service-card{border:1px solid var(--border); border-radius:10px; padding:16px; background:var(--neutral-100);}
+  .service-card .num{font-size:11px; font-weight:700; color:var(--g600); letter-spacing:.06em;}
+  .service-card h3{font-size:14.5px; font-weight:700; margin:6px 0 6px;}
+  .service-card p{font-size:12.5px; color:var(--text-sec);}
+
+  .adj-row{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;}
+  .adj{font-size:12px; font-weight:600; background:var(--g50); color:var(--g700); padding:5px 12px; border-radius:20px;}
+  .quote{font-family:Georgia,serif; font-style:italic; font-size:16px; color:var(--g800); border-left:3px solid var(--g600); padding-left:14px; margin:10px 0;}
+
+  footer{text-align:center; font-size:11.5px; color:var(--text-mut); padding:20px 0 30px;}
+  footer a{color:var(--g700);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <div class="eyebrow">AfriShield · Internal</div>
+      <h1>Operations Dashboard</h1>
+      <p>Revenue pipeline, activity, services and go-to-market reference in one place. Regenerate anytime by asking Claude to refresh it.</p>
+    </div>
+    <div class="status-pills" id="status-pills"></div>
+  </header>
+
+  <div class="alert" id="data-alert"></div>
+
+  <section class="kpi-row" id="kpi-row"></section>
+
+  <section class="grid2">
+    <div class="card">
+      <h2>Revenue Pipeline</h2>
+      <div class="sub">Source: HubSpot CRM (deals) — live once deals are logged</div>
+      <canvas id="pipelineChart" style="display:none;"></canvas>
+      <div class="empty-chart" id="pipelineEmpty">
+        <div class="big">＄</div>
+        No deals logged in HubSpot yet.<br>Add deals with an amount and stage to populate this chart.
+      </div>
+    </div>
+    <div class="card">
+      <h2>Deals by Stage</h2>
+      <div class="sub">Source: HubSpot CRM</div>
+      <canvas id="stageChart" style="display:none;"></canvas>
+      <div class="empty-chart" id="stageEmpty">
+        <div class="big">◔</div>
+        No stage breakdown yet — waiting on live deal data.
+      </div>
+    </div>
+  </section>
+
+  <section class="card" style="margin-bottom:14px;">
+    <h2>Tasks &amp; Activities</h2>
+    <div class="sub">Source: HubSpot tasks · Google Calendar · Gmail — filtered to AfriShield-related items</div>
+    <table id="activityTable">
+      <thead><tr><th>Type</th><th>Item</th><th>Status</th><th>Source</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <section class="card" style="margin-bottom:14px;">
+    <h2>Services &amp; Protection Model</h2>
+    <div class="sub">The three coordinated layers sold together as one institutional package (Phishing Buster spec)</div>
+    <div class="grid3" id="services-grid" style="margin-top:6px; margin-bottom:0;"></div>
+    <p style="font-size:12.5px; color:var(--text-sec); margin-top:14px;">
+      <b style="color:var(--g700);">Verticals served:</b> Banks (UBA, GTBank, Access, Equity, KCB) · Mobile Money (MTN MoMo, Orange Money, Airtel Money) · Payment Processors (Flutterwave, Paystack) · Insurance (Old Mutual, Sanlam, Leadway, AIICO, Britam, Jubilee, NSIA) — insurance brand-phishing protection is the newest vertical, using the same detection engine already built for banks.
+    </p>
+  </section>
+
+  <section class="grid2">
+    <div class="card">
+      <h2>Marketing &amp; Sales Approach</h2>
+      <div class="sub">Embedded / pass-through B2B model — per AfriShield CFO Analysis &amp; Pricing Addendum</div>
+      <div class="quote">"The protection your customers never see you add — until it saves them."</div>
+      <table style="margin-top:10px;">
+        <thead><tr><th>Partner type</th><th>Dynamic</th><th>Pricing unit</th></tr></thead>
+        <tbody id="partner-table"></tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h2>Brand Voice</h2>
+      <div class="sub">Five personality adjectives — Brand Guidelines v1.0</div>
+      <div class="adj-row" id="adj-row"></div>
+      <p style="font-size:12.5px; color:var(--text-sec); margin-top:14px;">
+        Say: <i>"Blocked."</i> &nbsp;·&nbsp; Never: <i>"AI-powered cybersecurity solution"</i> (banned phrase) or overpromising claims like "100% protection."
+      </p>
+    </div>
+  </section>
+
+  <footer>
+    Generated <span id="gen-date"></span> · Pipeline/activity sections pull live from HubSpot, Gmail &amp; Calendar — currently empty accounts. Services/marketing sections sourced from AfriShield's internal B2B and Phishing Buster specs.<br>
+    Ask Claude to "refresh the AfriShield dashboard" anytime to re-pull live data, or to schedule it on a recurring cadence.
+  </footer>
+</div>
+
+<script>
+const GENERATED_AT = "2026-07-11T21:45:32Z";
+
+// ---- Live-source data (populated from actual connector calls at generation time) ----
+const HUBSPOT_DEALS = [];         // empty — no deals in portal
+const HUBSPOT_TASKS = [];         // HubSpot only has default sample tasks, excluded as not real AfriShield activity
+const CALENDAR_EVENTS = [];       // no AfriShield-related events found
+const GMAIL_THREADS = [];         // no AfriShield-related threads found
+
+const dataConnected = { hubspot: true, gmail: true, calendar: true };
+const realCounts = { deals: HUBSPOT_DEALS.length, tasks: HUBSPOT_TASKS.length, events: CALENDAR_EVENTS.length, threads: GMAIL_THREADS.length };
+
+// ---- Status pills ----
+const pillsEl = document.getElementById('status-pills');
+const pills = [
+  {label: 'HubSpot CRM', on: dataConnected.hubspot, note: `${realCounts.deals} deals`},
+  {label: 'Gmail', on: dataConnected.gmail, note: `${realCounts.threads} AfriShield threads`},
+  {label: 'Calendar', on: dataConnected.calendar, note: `${realCounts.events} AfriShield events`},
+];
+pillsEl.innerHTML = pills.map(p => `<span class="pill"><span class="dot ${p.on ? 'on':'off'}"></span>${p.label} — ${p.note}</span>`).join('');
+
+// ---- Alert banner ----
+const totalReal = realCounts.deals + realCounts.tasks + realCounts.events + realCounts.threads;
+document.getElementById('data-alert').innerHTML = totalReal === 0
+  ? `<b>No live business data yet.</b> HubSpot, Gmail and Calendar are connected, but no AfriShield deals, tasks, emails or events have been logged. The Pipeline, Deals-by-Stage and Activity sections below will populate automatically the next time this dashboard is regenerated after you start logging real data. The Services and Marketing sections are already filled in from AfriShield's actual planning documents.`
+  : `<b>${totalReal} live item(s) found</b> across connected sources as of generation time.`;
+
+// ---- KPIs ----
+const totalPipeline = HUBSPOT_DEALS.reduce((s,d)=>s+(d.amount||0),0);
+const kpis = [
+  {label:'Open Pipeline Value', value: totalPipeline ? `$${totalPipeline.toLocaleString()}` : '$0', note: HUBSPOT_DEALS.length ? `${HUBSPOT_DEALS.length} open deals` : 'No deals logged yet'},
+  {label:'Open Deals', value: HUBSPOT_DEALS.length, note: 'HubSpot CRM'},
+  {label:'Tasks Due', value: HUBSPOT_TASKS.filter(t=>t.status!=='done').length, note: 'HubSpot tasks'},
+  {label:'Service Verticals', value: '3 core + 1 new', note: 'Banks · MoMo · Payments · Insurance'},
+];
+document.getElementById('kpi-row').innerHTML = kpis.map(k => `
+  <div class="kpi-card">
+    <div class="kpi-label">${k.label}</div>
+    <div class="kpi-value">${k.value}</div>
+    <div class="kpi-note">${k.note}</div>
+  </div>`).join('');
+
+// ---- Pipeline / stage charts (only render if real data exists) ----
+if (HUBSPOT_DEALS.length) {
+  document.getElementById('pipelineEmpty').style.display='none';
+  const c = document.getElementById('pipelineChart');
+  c.style.display='block';
+  new Chart(c.getContext('2d'), { type:'bar', data:{labels:HUBSPOT_DEALS.map(d=>d.name), datasets:[{data:HUBSPOT_DEALS.map(d=>d.amount), backgroundColor:'#0F7248CC'}]}, options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}}} });
+}
+
+// ---- Activity table ----
+const activityRows = [
+  ...HUBSPOT_TASKS.map(t => ({type:'Task', item:t.subject, status:t.status, source:'HubSpot'})),
+  ...CALENDAR_EVENTS.map(e => ({type:'Event', item:e.summary, status:e.status||'scheduled', source:'Calendar'})),
+  ...GMAIL_THREADS.map(g => ({type:'Email', item:g.subject, status:'—', source:'Gmail'})),
+];
+const tbody = document.querySelector('#activityTable tbody');
+if (activityRows.length === 0) {
+  tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--text-mut); padding:24px;">No AfriShield-tagged tasks, events, or emails found yet across connected accounts.</td></tr>`;
+} else {
+  tbody.innerHTML = activityRows.map(r => `<tr><td>${r.type}</td><td>${r.item}</td><td><span class="tag">${r.status}</span></td><td>${r.source}</td></tr>`).join('');
+}
+
+// ---- Services grid ----
+const services = [
+  {num:"LAYER 1", title:"Browser Extension", desc:"Early-warning radar — catches new brand-clone and phishing sites the moment users encounter them in the wild, before they reach an institution's own channels."},
+  {num:"LAYER 2", title:"Institutional SDK", desc:"Embedded directly into a bank, MoMo or processor's own app/web portal — protects the institution's own channels. White-labelable, no separate app for end users to install."},
+  {num:'LAYER 3', title:'Takedown', desc:'Removes confirmed threats from the internet entirely and reports elimination status back through the notification system — closing the loop for the end customer.'},
+];
+document.getElementById('services-grid').innerHTML = services.map(s => `
+  <div class="service-card">
+    <div class="num">${s.num}</div>
+    <h3>${s.title}</h3>
+    <p>${s.desc}</p>
+  </div>`).join('');
+
+// ---- Partner table ----
+const partners = [
+  {type:'Banks', dynamic:'Highest per-user value, slowest sales cycle. Entry: Head of Fraud/Risk or CISO.', unit:'Per protected customer / year'},
+  {type:'Mobile Money', dynamic:'Telco-owned, high-volume, low margin-per-user. Volume-over-margin play.', unit:'Lower per-user fee, higher scale'},
+  {type:'Payment Processors', dynamic:'Customers are merchants, not consumers. Pitched as a conversion-lift feature.', unit:'Merchant transaction fee tier'},
+];
+document.getElementById('partner-table').innerHTML = partners.map(p => `<tr><td><b>${p.type}</b></td><td>${p.dynamic}</td><td>${p.unit}</td></tr>`).join('');
+
+// ---- Brand adjectives ----
+const adjectives = ['Direct','Vigilant','Local','Confident','Embedded'];
+document.getElementById('adj-row').innerHTML = adjectives.map(a => `<span class="adj">${a}</span>`).join('');
+
+document.getElementById('gen-date').textContent = new Date(GENERATED_AT).toLocaleString('en-US', {dateStyle:'long', timeStyle:'short'});
+</script>
+</body>
+</html>

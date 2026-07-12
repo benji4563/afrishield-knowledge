@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AfriShield — Brand Guidelines</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --g50:#EAF7F1; --g100:#C7EBDA; --g200:#93D8B7; --g300:#5CBE91; --g400:#34A374;
+    --g500:#1D8A5C; --g600:#0F7248; --g700:#0A5936; --g800:#073F27; --g900:#04271A;
+    --neutral-100:#F4F3EE; --neutral-900:#14140F;
+    --red-100:#F9DADD; --red-600:#D9364A;
+    --bg:#FBFAF6; --card:#FFFFFF; --border:#E4E1D6; --text:#14140F; --text-sec:#5B5A52; --text-mut:#8B8A80;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{font-family:'Inter',sans-serif; background:var(--bg); color:var(--text); line-height:1.6;}
+  .display{font-family:'Sora',sans-serif;}
+  header{background:var(--neutral-900); color:#fff; padding:2.5rem 3rem 2rem;}
+  header .eyebrow{font-size:12px; text-transform:uppercase; letter-spacing:0.12em; color:var(--g300); font-weight:600;}
+  header h1{font-family:'Sora',sans-serif; font-weight:700; font-size:32px; margin-top:0.4rem;}
+  header p{color:#B8B6AC; font-size:14px; margin-top:0.5rem; max-width:640px;}
+  nav{position:sticky; top:0; z-index:10; background:#fff; border-bottom:1px solid var(--border); display:flex; overflow-x:auto; padding:0 3rem;}
+  nav button{font-family:'Inter',sans-serif; background:none; border:none; padding:1rem 1.1rem; font-size:14px; font-weight:500; color:var(--text-sec); cursor:pointer; border-bottom:2px solid transparent; white-space:nowrap;}
+  nav button.active{color:var(--g700); border-bottom:2px solid var(--g600);}
+  main{max-width:960px; margin:0 auto; padding:2.5rem 3rem 5rem;}
+  section{display:none;}
+  section.active{display:block; animation:fade .25s ease;}
+  @keyframes fade{from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:translateY(0);}}
+  h2{font-family:'Sora',sans-serif; font-size:22px; font-weight:700; margin-bottom:0.3rem;}
+  h3{font-family:'Sora',sans-serif; font-size:16px; font-weight:600; margin:1.8rem 0 0.6rem;}
+  .sub{color:var(--text-sec); font-size:14px; margin-bottom:1.5rem;}
+  .card{background:var(--card); border:1px solid var(--border); border-radius:12px; padding:1.5rem;}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+  .grid3{display:grid; grid-template-columns:repeat(3,1fr); gap:16px;}
+  @media(max-width:720px){.grid2,.grid3{grid-template-columns:1fr;} header{padding:2rem 1.25rem;} nav{padding:0 1.25rem;} main{padding:2rem 1.25rem 4rem;}}
+
+  .pos-line{font-family:'Sora',sans-serif; font-size:19px; font-weight:600; color:var(--g800); border-left:3px solid var(--g600); padding:0.8rem 1.2rem; background:var(--g50); border-radius:0 8px 8px 0; margin-bottom:1rem;}
+  .pos-public{font-family:'Sora',sans-serif; font-size:24px; font-weight:700; margin:0.8rem 0 1.5rem;}
+
+  .adj-card{background:var(--card); border:1px solid var(--border); border-radius:12px; padding:1.1rem 1.3rem; margin-bottom:12px;}
+  .adj-card .name{font-family:'Sora',sans-serif; font-weight:700; color:var(--g700); font-size:15px;}
+  .do,.dont{font-size:13px; margin-top:6px; padding-left:1.4rem; position:relative;}
+  .do::before{content:"✓"; position:absolute; left:0; color:var(--g600); font-weight:700;}
+  .dont::before{content:"✕"; position:absolute; left:0; color:var(--red-600); font-weight:700;}
+
+  .icon-box{width:56px; height:56px; border:1px solid var(--border); border-radius:10px; display:flex; align-items:center; justify-content:center; background:var(--neutral-100);}
+  .logo-card{background:var(--card); border:1px solid var(--border); border-radius:12px; padding:1.3rem;}
+  .logo-card.rec{border:2px solid var(--g600);}
+  .badge{display:inline-block; background:var(--g50); color:var(--g700); font-size:11px; font-weight:600; padding:3px 10px; border-radius:20px; margin-bottom:8px;}
+  .logo-card .title{font-family:'Sora',sans-serif; font-weight:600; font-size:14px; margin:10px 0 4px;}
+  .logo-card .desc{font-size:12.5px; color:var(--text-sec);}
+
+  .swatch-row{display:flex; gap:5px; margin-bottom:1.6rem;}
+  .swatch{flex:1; cursor:pointer; text-align:center; position:relative;}
+  .swatch .chip{height:58px; border-radius:6px 6px 0 0; border:1px solid rgba(0,0,0,0.06);}
+  .swatch .lab{font-size:10.5px; color:var(--text-mut); margin-top:5px; font-family:'JetBrains Mono',monospace;}
+  .swatch.primary .chip{border:2px solid var(--g800);}
+  .swatch.primary .lab{color:var(--g700); font-weight:700;}
+  .copied-toast{position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:var(--neutral-900); color:#fff; font-size:13px; padding:8px 16px; border-radius:8px; opacity:0; pointer-events:none; transition:opacity .2s;}
+  .copied-toast.show{opacity:1;}
+
+  table{width:100%; border-collapse:collapse; font-size:13.5px; margin-top:0.5rem;}
+  th{text-align:left; font-family:'Sora',sans-serif; font-size:12px; text-transform:uppercase; letter-spacing:0.04em; color:var(--text-mut); padding:8px 10px; border-bottom:1px solid var(--border);}
+  td{padding:10px 10px; border-bottom:1px solid var(--border); vertical-align:top;}
+  .src{font-size:10.5px; color:var(--text-mut); font-style:italic; display:block; margin-top:3px;}
+  .say{color:var(--g700); font-weight:500;}
+  .avoid{color:var(--red-600);}
+
+  .type-specimen{border:1px solid var(--border); border-radius:12px; padding:1.5rem; margin-bottom:1rem; background:var(--card);}
+  .type-specimen .label{font-size:11px; text-transform:uppercase; letter-spacing:0.08em; color:var(--text-mut); font-weight:600;}
+  .app-item{display:flex; gap:12px; padding:0.9rem 0; border-bottom:1px solid var(--border);}
+  .app-item:last-child{border-bottom:none;}
+  .app-item .chan{font-family:'Sora',sans-serif; font-weight:600; font-size:14px; min-width:140px;}
+  .app-item .rule{font-size:13.5px; color:var(--text-sec);}
+  footer{text-align:center; font-size:12px; color:var(--text-mut); padding:2rem 0 3rem;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">AfriShield · Brand system</div>
+  <h1>Brand guidelines</h1>
+  <p>The protection your customers never see you add — until it saves them. Reference document for AfriShield's visual identity, voice, and application rules. v1.0</p>
+</header>
+
+<nav id="tabs">
+  <button class="active" data-tab="overview">Overview</button>
+  <button data-tab="logo">Logo</button>
+  <button data-tab="color">Color</button>
+  <button data-tab="type">Typography</button>
+  <button data-tab="voice">Voice &amp; tone</button>
+  <button data-tab="application">Application</button>
+</nav>
+
+<main>
+
+  <section id="overview" class="active">
+    <h2>Positioning</h2>
+    <p class="sub">Internal version — decks, investor conversations, pricing conversations.</p>
+    <div class="pos-line">For African banks, mobile money operators, and payment processors who can't justify a generic global security vendor priced for Western enterprise budgets — AfriShield is the embedded detection layer that catches brand-clone and phishing attacks in real time, built on African infrastructure and absorbed into the fee structure customers already pay, not sold as a separate line item.</div>
+    <p class="sub">Public-facing — one line, everywhere.</p>
+    <div class="pos-public">"The protection your customers never see you add — until it saves them."</div>
+
+    <h3>Five personality adjectives</h3>
+    <div class="adj-card">
+      <div class="name">Direct</div>
+      <div class="do">States verdicts, not disclaimers.</div>
+      <div class="dont">Never hedges a threat finding.</div>
+    </div>
+    <div class="adj-card">
+      <div class="name">Vigilant</div>
+      <div class="do">Always-on in the background, one clear alert when it matters.</div>
+      <div class="dont">Never badges or banners itself on every page load.</div>
+    </div>
+    <div class="adj-card">
+      <div class="name">Local</div>
+      <div class="do">Built on African payment rails and threat patterns.</div>
+      <div class="dont">Never reads like a US template with a new logo.</div>
+    </div>
+    <div class="adj-card">
+      <div class="name">Confident</div>
+      <div class="do">"Blocked."</div>
+      <div class="dont">"This may not be entirely safe, so please proceed with caution."</div>
+    </div>
+    <div class="adj-card">
+      <div class="name">Embedded</div>
+      <div class="do">White-labelable into the institution's own product.</div>
+      <div class="dont">Never a standalone popup interrupting their flow.</div>
+    </div>
+  </section>
+
+  <section id="logo">
+    <h2>Logo &amp; mark</h2>
+    <p class="sub">Three directions evaluated. Signal node is the standing direction — locked from here on.</p>
+    <div class="grid3">
+      <div class="logo-card">
+        <svg width="48" height="48" viewBox="0 0 48 48">
+          <path d="M24 4 L40 12 V24 C40 34 33 42 24 44 C15 42 8 34 8 24 V12 Z" fill="none" stroke="#0F7248" stroke-width="2.5"/>
+          <path d="M17 24 L22 29 L32 18" fill="none" stroke="#0F7248" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div class="title">A — Verified shield</div>
+        <div class="desc">Rejected. Too close to generic antivirus iconography.</div>
+      </div>
+      <div class="logo-card rec">
+        <span class="badge">Locked direction</span><br>
+        <svg width="48" height="48" viewBox="0 0 48 48">
+          <circle cx="24" cy="24" r="5" fill="#0F7248"/>
+          <line x1="24" y1="24" x2="24" y2="7" stroke="#0F7248" stroke-width="2"/><circle cx="24" cy="7" r="3" fill="#0F7248"/>
+          <line x1="24" y1="24" x2="39" y2="16" stroke="#0F7248" stroke-width="2"/><circle cx="39" cy="16" r="3" fill="#0F7248"/>
+          <line x1="24" y1="24" x2="39" y2="33" stroke="#0F7248" stroke-width="2"/><circle cx="39" cy="33" r="3" fill="#0F7248"/>
+          <line x1="24" y1="24" x2="10" y2="37" stroke="#0F7248" stroke-width="2"/><circle cx="10" cy="37" r="3" fill="#0F7248"/>
+        </svg>
+        <div class="title">B — Signal node</div>
+        <div class="desc">Active detection, not passive defense. Legible at 16px toolbar size.</div>
+      </div>
+      <div class="logo-card">
+        <svg width="48" height="48" viewBox="0 0 48 48">
+          <path d="M24 4 L42 14 V34 L24 44 L6 34 V14 Z" fill="none" stroke="#0F7248" stroke-width="2"/>
+          <circle cx="18" cy="22" r="7" fill="none" stroke="#0F7248" stroke-width="1.8"/>
+          <circle cx="30" cy="22" r="7" fill="none" stroke="#0F7248" stroke-width="1.8"/>
+          <circle cx="24" cy="30" r="7" fill="none" stroke="#0F7248" stroke-width="1.8"/>
+        </svg>
+        <div class="title">C — Network shield</div>
+        <div class="desc">Rejected. Too dense to survive compression under 24px.</div>
+      </div>
+    </div>
+
+    <h3>Usage rules</h3>
+    <table>
+      <tr><th>Rule</th><th>Spec</th></tr>
+      <tr><td>Minimum clear space</td><td>1× the node's own height on all sides — nothing else sits inside that margin.</td></tr>
+      <tr><td>Minimum size</td><td>16px (browser toolbar icon) — the floor the mark was chosen to survive.</td></tr>
+      <tr><td>Approved colors</td><td>Green 600 on light backgrounds. White on Neutral 900 for dark backgrounds. Never any other color.</td></tr>
+      <tr><td>Don't</td><td>Stretch, rotate, recolor, add drop shadows, or place on a busy photographic background.</td></tr>
+    </table>
+  </section>
+
+  <section id="color">
+    <h2>Color system</h2>
+    <p class="sub">Click any swatch to copy its hex. Green 600 is the only stop that appears in the logo — everything else is UI and product surface.</p>
+
+    <h3>Brand green</h3>
+    <div class="swatch-row">
+      <div class="swatch" data-hex="#EAF7F1"><div class="chip" style="background:#EAF7F1"></div><div class="lab">50</div></div>
+      <div class="swatch" data-hex="#C7EBDA"><div class="chip" style="background:#C7EBDA"></div><div class="lab">100</div></div>
+      <div class="swatch" data-hex="#93D8B7"><div class="chip" style="background:#93D8B7"></div><div class="lab">200</div></div>
+      <div class="swatch" data-hex="#5CBE91"><div class="chip" style="background:#5CBE91"></div><div class="lab">300</div></div>
+      <div class="swatch" data-hex="#34A374"><div class="chip" style="background:#34A374"></div><div class="lab">400</div></div>
+      <div class="swatch" data-hex="#1D8A5C"><div class="chip" style="background:#1D8A5C"></div><div class="lab">500</div></div>
+      <div class="swatch primary" data-hex="#0F7248"><div class="chip" style="background:#0F7248"></div><div class="lab">600★</div></div>
+      <div class="swatch" data-hex="#0A5936"><div class="chip" style="background:#0A5936"></div><div class="lab">700</div></div>
+      <div class="swatch" data-hex="#073F27"><div class="chip" style="background:#073F27"></div><div class="lab">800</div></div>
+      <div class="swatch" data-hex="#04271A"><div class="chip" style="background:#04271A"></div><div class="lab">900</div></div>
+    </div>
+
+    <div class="grid2">
+      <div>
+        <h3>Neutral</h3>
+        <div class="swatch-row">
+          <div class="swatch" data-hex="#F4F3EE"><div class="chip" style="background:#F4F3EE; border:1px solid #E4E1D6;"></div><div class="lab">100</div></div>
+          <div class="swatch" data-hex="#14140F"><div class="chip" style="background:#14140F"></div><div class="lab">900</div></div>
+        </div>
+      </div>
+      <div>
+        <h3>Threat red — product status only</h3>
+        <div class="swatch-row">
+          <div class="swatch" data-hex="#F9DADD"><div class="chip" style="background:#F9DADD"></div><div class="lab">100</div></div>
+          <div class="swatch" data-hex="#D9364A"><div class="chip" style="background:#D9364A"></div><div class="lab">600</div></div>
+        </div>
+      </div>
+    </div>
+
+    <table>
+      <tr><th>Stop</th><th>Use for</th></tr>
+      <tr><td>600</td><td>Logo, primary buttons, links — the only brand-identity stop.</td></tr>
+      <tr><td>50–200</td><td>Backgrounds, hover states. Never text.</td></tr>
+      <tr><td>700–900</td><td>Body text on light surfaces, dark-mode surfaces.</td></tr>
+      <tr><td>Red 600</td><td>Fires only when a real threat is caught in-product. Never in marketing or the deck — that dilutes the one moment it needs to hit hardest.</td></tr>
+    </table>
+  </section>
+
+  <section id="type">
+    <h2>Typography</h2>
+    <p class="sub">Two families. Sora carries personality in headlines; Inter carries clarity everywhere else — including French diacritics for West and Central African markets.</p>
+
+    <div class="type-specimen">
+      <div class="label">Display — Sora, weight 700</div>
+      <div class="display" style="font-size:34px; font-weight:700; margin-top:8px;">Blocked before it cost you anything.</div>
+      <p class="sub" style="margin-top:8px;">Headlines, hero statements, the number on a stat card. Used with restraint — never body copy.</p>
+    </div>
+
+    <div class="type-specimen">
+      <div class="label">Body — Inter, weight 400 / 500</div>
+      <p style="font-size:16px; margin-top:8px;">This site was created 3 days ago and is pretending to be UBA. We've reported it for takedown and will confirm once it's gone.</p>
+      <p class="sub" style="margin-top:8px;">Product UI, notifications, docs, decks. Weight 500 for emphasis inside a sentence — never a third weight.</p>
+    </div>
+
+    <h3>Type scale</h3>
+    <table>
+      <tr><th>Role</th><th>Family / weight</th><th>Size</th></tr>
+      <tr><td>Hero / H1</td><td>Sora 700</td><td>32–40px</td></tr>
+      <tr><td>H2</td><td>Sora 600</td><td>22–24px</td></tr>
+      <tr><td>H3 / labels</td><td>Sora 600</td><td>14–16px</td></tr>
+      <tr><td>Body</td><td>Inter 400</td><td>15–16px</td></tr>
+      <tr><td>Caption / meta</td><td>Inter 500</td><td>12–13px</td></tr>
+      <tr><td>Code / data</td><td>JetBrains Mono 400</td><td>13px</td></tr>
+    </table>
+  </section>
+
+  <section id="voice">
+    <h2>Voice &amp; tone</h2>
+    <p class="sub">Real product copy already in the AfriShield spec, plus fresh pairs drafted against the five personality adjectives. Nothing here is invented for this document except the "don't" column.</p>
+
+    <h3>From existing AfriShield docs — already-live product copy</h3>
+    <table>
+      <tr><th>Say</th><th>Never say</th></tr>
+      <tr><td class="say">"This site was created 3 days ago and is pretending to be UBA."<span class="src">Threat detected notification, Phishing Buster spec</span></td><td class="avoid">"This site may exhibit characteristics associated with fraudulent activity."</td></tr>
+      <tr><td class="say">"We've reported this site for takedown."<span class="src">Takedown-queue notification</span></td><td class="avoid">"Your report is being processed." (vague, no action named)</td></tr>
+      <tr><td class="say">"This threat has been eliminated. The site is no longer live."<span class="src">Closure notification</span></td><td class="avoid">"Issue resolved." (no proof of action)</td></tr>
+      <tr><td class="say">"Your report helped take down this site before it could reach others."<span class="src">Community-credit notification</span></td><td class="avoid">"Thank you for your report." (no credit, no impact shown)</td></tr>
+      <tr><td class="say">"Built by Africans, for African screens."<span class="src">Core positioning rule — approved phrase</span></td><td class="avoid">"AI-powered cybersecurity solution." — explicitly banned phrase</td></tr>
+      <tr><td class="say">"Catches what generic tools miss, built for African-specific scams."<span class="src">Honest-claim rule</span></td><td class="avoid">"Guaranteed safe" / "100% protection" — overpromising, trust-destroying</td></tr>
+    </table>
+
+    <h3>Fresh — drafted against the five adjectives</h3>
+    <table>
+      <tr><th>Say</th><th>Never say</th></tr>
+      <tr><td class="say">"Blocked."</td><td class="avoid">"This may not be entirely safe, so please proceed with caution."</td></tr>
+      <tr><td class="say">Silent in the background, one clear alert when it matters.</td><td class="avoid">Badges or "protected by AfriShield" noise on every page load.</td></tr>
+      <tr><td class="say">Names M-Pesa, MoMo, GTBank-style typosquats directly.</td><td class="avoid">Generic "online banking" language that could describe any market.</td></tr>
+    </table>
+
+    <h3>Tone by channel</h3>
+    <div class="app-item"><div class="chan">In-product warning</div><div class="rule">Flattest, most direct register in the whole system. State the fact, state the action taken. Zero personality flourishes — this is the moment trust is earned or lost.</div></div>
+    <div class="app-item"><div class="chan">Institutional pitch / deck</div><div class="rule">Confident, numbers-forward. Never apologetic about pricing. Lead with evidence (flagged domains), not hypotheticals.</div></div>
+    <div class="app-item"><div class="chan">Consumer social / local language</div><div class="rule">Warmest register. Local phrasing earns trust and shares itself — e.g. Pidgin warnings for Nigerian audiences.</div></div>
+  </section>
+
+  <section id="application">
+    <h2>Application rules</h2>
+    <p class="sub">Quick-reference — full asset templates come next, this is the rulebook they'll follow.</p>
+
+    <div class="card">
+      <div class="app-item"><div class="chan">Website</div><div class="rule">Neutral 100 background, Green 600 for every CTA. Hero headline in Sora 700. Never Green as a full-bleed background — it reads as a status screen, not a homepage.</div></div>
+      <div class="app-item"><div class="chan">Pitch deck</div><div class="rule">Neutral 900 title slides, Neutral 100 content slides. One data point per slide in Sora, supporting detail in Inter. No threat-red anywhere in the deck.</div></div>
+      <div class="app-item"><div class="chan">Product UI</div><div class="rule">Green 600 = safe/verified state. Threat red 600 = active danger only. Never let the two appear with equal visual weight on the same screen — safe should always feel calmer.</div></div>
+      <div class="app-item"><div class="chan">Social / local language</div><div class="rule">Icon-first thumbnails using the signal node at full size. Local-language captions lead; English follows in smaller type, not the reverse.</div></div>
+      <div class="app-item"><div class="chan">Email / notifications</div><div class="rule">Follow the four-stage notification voice exactly as documented: detected → reported → eliminated → community credit. Never skip a stage or combine two into one message.</div></div>
+    </div>
+  </section>
+
+</main>
+
+<footer>AfriShield Brand Guidelines · v1.0 · Internal reference</footer>
+<div class="copied-toast" id="toast">Copied</div>
+
+<script>
+  document.querySelectorAll('#tabs button').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('#tabs button').forEach(b=>b.classList.remove('active'));
+      document.querySelectorAll('main section').forEach(s=>s.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.tab).classList.add('active');
+      window.scrollTo({top:0, behavior:'smooth'});
+    });
+  });
+  document.querySelectorAll('.swatch').forEach(sw=>{
+    sw.addEventListener('click', ()=>{
+      const hex = sw.dataset.hex;
+      navigator.clipboard.writeText(hex).then(()=>{
+        const toast = document.getElementById('toast');
+        toast.textContent = 'Copied ' + hex;
+        toast.classList.add('show');
+        setTimeout(()=>toast.classList.remove('show'), 1200);
+      });
+    });
+  });
+</script>
+
+</body>
+</html>
