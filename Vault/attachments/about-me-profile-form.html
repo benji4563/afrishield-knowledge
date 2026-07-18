@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>About Me — Personal Context Profile</title>
+<style>
+  :root{
+    --bg:#f7f5f0;
+    --card:#ffffff;
+    --ink:#26241f;
+    --muted:#6b675e;
+    --line:#e5e1d6;
+    --accent:#a8623a;
+    --accent-soft:#f1e3d8;
+    --good:#4c7a5e;
+    --radius:10px;
+    --serif: Georgia, 'Iowan Old Style', 'Palatino Linotype', serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:var(--sans);
+    background:var(--bg);
+    color:var(--ink);
+    line-height:1.5;
+  }
+  header.topbar{
+    position:sticky; top:0; z-index:50;
+    background:rgba(247,245,240,0.94);
+    backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);
+    padding:14px 20px;
+    display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;
+  }
+  header.topbar h1{
+    font-family:var(--serif);
+    font-size:19px;
+    margin:0;
+    font-weight:600;
+  }
+  header.topbar .sub{ font-size:12.5px; color:var(--muted); margin-top:2px;}
+  .actions{ display:flex; gap:8px; flex-wrap:wrap; }
+  button{
+    font-family:var(--sans);
+    font-size:13.5px;
+    border-radius:8px;
+    border:1px solid var(--line);
+    background:#fff;
+    padding:9px 14px;
+    cursor:pointer;
+    color:var(--ink);
+    transition:all .15s ease;
+  }
+  button:hover{ border-color:var(--accent); color:var(--accent); }
+  button.primary{ background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+  button.primary:hover{ opacity:.9; color:#fff; }
+  button.ghost{ background:transparent; }
+  main{ max-width:840px; margin:0 auto; padding:22px 20px 90px; }
+  .intro{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    padding:18px 20px; margin-bottom:22px; font-size:14px; color:var(--muted);
+  }
+  .intro strong{ color:var(--ink); }
+  .progress-wrap{ background:var(--line); height:6px; border-radius:4px; overflow:hidden; margin-top:12px;}
+  .progress-bar{ height:100%; background:var(--accent); width:0%; transition:width .3s ease;}
+  nav.toc{
+    display:flex; flex-wrap:wrap; gap:8px; margin-bottom:24px;
+  }
+  nav.toc a{
+    font-size:12.5px; padding:6px 11px; border-radius:20px; background:var(--card);
+    border:1px solid var(--line); color:var(--muted); text-decoration:none;
+  }
+  nav.toc a:hover{ color:var(--accent); border-color:var(--accent); }
+  section.card{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    padding:24px 24px 20px; margin-bottom:20px; scroll-margin-top:80px;
+  }
+  section.card h2{
+    font-family:var(--serif); font-size:20px; margin:0 0 4px; display:flex; align-items:center; gap:8px;
+  }
+  section.card h2 .num{
+    font-size:12px; color:#fff; background:var(--accent); width:22px; height:22px; border-radius:50%;
+    display:inline-flex; align-items:center; justify-content:center; flex:0 0 auto;
+  }
+  section.card p.desc{ font-size:13px; color:var(--muted); margin:2px 0 16px; }
+  .grid{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .grid.single{ grid-template-columns:1fr; }
+  @media (max-width:600px){ .grid{ grid-template-columns:1fr; } }
+  label{
+    display:block; font-size:12.5px; font-weight:600; color:var(--muted); margin-bottom:5px;
+    text-transform:uppercase; letter-spacing:.02em;
+  }
+  input[type=text], input[type=number], input[type=date], textarea, select{
+    width:100%; font-family:var(--sans); font-size:14px; padding:9px 10px;
+    border:1px solid var(--line); border-radius:7px; background:#fdfcfa; color:var(--ink);
+  }
+  textarea{ resize:vertical; min-height:64px; }
+  input:focus, textarea:focus, select:focus{ outline:none; border-color:var(--accent); background:#fff; }
+  .field{ margin-bottom:14px; }
+  .hint{ font-size:11.5px; color:var(--muted); margin-top:3px; }
+  fieldset{ border:none; padding:0; margin:0 0 14px; }
+  .checks{ display:flex; flex-wrap:wrap; gap:10px; }
+  .check{
+    display:flex; align-items:center; gap:6px; font-size:13px; border:1px solid var(--line);
+    padding:6px 10px; border-radius:20px; background:#fdfcfa; cursor:pointer;
+  }
+  .check input{ width:auto; }
+  .repeat-list{ display:flex; flex-direction:column; gap:14px; margin-bottom:10px; }
+  .repeat-item{
+    border:1px dashed var(--line); border-radius:8px; padding:14px; position:relative; background:#fdfcfa;
+  }
+  .repeat-item .remove{
+    position:absolute; top:8px; right:8px; font-size:11px; padding:4px 8px; border-radius:6px;
+  }
+  .add-btn{ font-size:13px; }
+  footer.saved-note{
+    text-align:center; font-size:12px; color:var(--muted); margin-top:20px;
+  }
+  #toast{
+    position:fixed; bottom:20px; left:50%; transform:translateX(-50%) translateY(20px);
+    background:var(--ink); color:#fff; padding:10px 18px; border-radius:8px; font-size:13px;
+    opacity:0; transition:all .25s ease; pointer-events:none; z-index:100;
+  }
+  #toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div>
+    <h1>About Me — Personal Context Profile</h1>
+    <div class="sub">Fill it in, export a Markdown file, drop it into your Obsidian vault.</div>
+  </div>
+  <div class="actions">
+    <button class="ghost" id="btnClear">Clear all</button>
+    <button id="btnSave">Save progress</button>
+    <button class="primary" id="btnExport">Export to Markdown</button>
+  </div>
+</header>
+
+<main>
+  <div class="intro">
+    Everything you type here stays <strong>in this browser only</strong> (saved locally, nothing sent anywhere) until you click <strong>Export</strong>, which turns your answers into a clean Markdown note with proper frontmatter — ready to paste or save straight into your Obsidian vault so your AI agents have real context on who you are.
+    <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+  </div>
+
+  <nav class="toc">
+    <a href="#sec-identity">1. Identity</a>
+    <a href="#sec-family">2. Family & Relationships</a>
+    <a href="#sec-preferences">3. Preferences & Values</a>
+    <a href="#sec-career">4. Career & Work History</a>
+    <a href="#sec-skills">5. Skills & Education</a>
+    <a href="#sec-business">6. Entrepreneurship</a>
+    <a href="#sec-goals">7. Goals & Notes</a>
+  </nav>
+
+  <form id="profileForm">
+
+    <!-- 1. IDENTITY -->
+    <section class="card" id="sec-identity">
+      <h2><span class="num">1</span>Identity</h2>
+      <p class="desc">The basics — who you are.</p>
+      <div class="grid">
+        <div class="field"><label>Full name</label><input type="text" id="f-name" placeholder="Ben Yong"></div>
+        <div class="field"><label>Preferred name / nickname</label><input type="text" id="f-nickname" placeholder="Ben"></div>
+        <div class="field"><label>Age</label><input type="number" id="f-age" min="0" max="120"></div>
+        <div class="field"><label>Birthday</label><input type="date" id="f-birthday"></div>
+        <div class="field"><label>Current location (city, country)</label><input type="text" id="f-location"></div>
+        <div class="field"><label>Hometown / where you're from</label><input type="text" id="f-hometown"></div>
+        <div class="field"><label>Languages spoken</label><input type="text" id="f-languages" placeholder="English, Mandarin, ..."></div>
+        <div class="field"><label>Timezone</label><input type="text" id="f-timezone" placeholder="e.g. GMT+8"></div>
+      </div>
+      <div class="field"><label>One-paragraph summary of who you are</label><textarea id="f-summary" placeholder="If someone met you for the first time, what should they know?"></textarea></div>
+    </section>
+
+    <!-- 2. FAMILY -->
+    <section class="card" id="sec-family">
+      <h2><span class="num">2</span>Family & Relationships</h2>
+      <p class="desc">Household, kids, siblings, close relationships.</p>
+      <div class="grid">
+        <div class="field">
+          <label>Relationship status</label>
+          <select id="f-relstatus">
+            <option value="">— select —</option>
+            <option>Single</option><option>In a relationship</option><option>Married</option>
+            <option>Divorced</option><option>Widowed</option><option>Prefer not to say</option>
+          </select>
+        </div>
+        <div class="field"><label>Partner / spouse name (if applicable)</label><input type="text" id="f-partner"></div>
+      </div>
+
+      <label style="margin-top:6px;">Children</label>
+      <div class="repeat-list" id="list-kids"></div>
+      <button type="button" class="add-btn" data-add="kids">+ Add a child</button>
+
+      <label style="margin-top:16px;">Siblings</label>
+      <div class="repeat-list" id="list-siblings"></div>
+      <button type="button" class="add-btn" data-add="siblings">+ Add a sibling</button>
+
+      <div class="field" style="margin-top:16px;"><label>Parents / family background</label><textarea id="f-parents" placeholder="Names, occupations, where they live, anything relevant"></textarea></div>
+      <div class="field"><label>Other important people</label><textarea id="f-otherpeople" placeholder="Close friends, mentors, business partners, anyone worth knowing about"></textarea></div>
+    </section>
+
+    <!-- 3. PREFERENCES & VALUES -->
+    <section class="card" id="sec-preferences">
+      <h2><span class="num">3</span>Preferences & Values</h2>
+      <p class="desc">How you think, work, and like to be treated.</p>
+      <div class="grid">
+        <div class="field"><label>Personality in a few words</label><input type="text" id="f-personality" placeholder="e.g. direct, analytical, introverted"></div>
+        <div class="field"><label>Communication style preference</label><input type="text" id="f-commstyle" placeholder="e.g. concise, no fluff, ask before assuming"></div>
+      </div>
+      <div class="field"><label>Core values / what matters most to you</label><textarea id="f-values"></textarea></div>
+      <div class="field"><label>Hobbies & interests</label><textarea id="f-hobbies"></textarea></div>
+      <div class="field"><label>Things you dislike / pet peeves</label><textarea id="f-dislikes"></textarea></div>
+      <div class="field"><label>Health, habits or routines worth knowing about</label><textarea id="f-health" placeholder="Sleep schedule, diet, fitness, anything relevant to how you work/live"></textarea></div>
+      <fieldset>
+        <label>Which best describes your risk appetite?</label>
+        <div class="checks">
+          <label class="check"><input type="radio" name="risk" value="Conservative">Conservative</label>
+          <label class="check"><input type="radio" name="risk" value="Balanced">Balanced</label>
+          <label class="check"><input type="radio" name="risk" value="Aggressive">Aggressive</label>
+        </div>
+      </fieldset>
+    </section>
+
+    <!-- 4. CAREER -->
+    <section class="card" id="sec-career">
+      <h2><span class="num">4</span>Career & Work History</h2>
+      <p class="desc">Your professional path so far.</p>
+      <div class="field"><label>Current role / what you do now</label><input type="text" id="f-currentrole" placeholder="Title @ Company, or 'Independent / Founder'"></div>
+
+      <label>Previous jobs / roles</label>
+      <div class="repeat-list" id="list-jobs"></div>
+      <button type="button" class="add-btn" data-add="jobs">+ Add a job</button>
+
+      <div class="field" style="margin-top:16px;"><label>Career highlights / proudest achievements</label><textarea id="f-highlights"></textarea></div>
+      <div class="field"><label>What you're known for professionally</label><textarea id="f-reputation"></textarea></div>
+    </section>
+
+    <!-- 5. SKILLS & EDUCATION -->
+    <section class="card" id="sec-skills">
+      <h2><span class="num">5</span>Skills & Education</h2>
+      <p class="desc">What you're good at and how you got there.</p>
+      <div class="field"><label>Technical / hard skills</label><textarea id="f-hardskills" placeholder="e.g. Python, financial modeling, copywriting, negotiation"></textarea></div>
+      <div class="field"><label>Soft skills / strengths</label><textarea id="f-softskills"></textarea></div>
+      <div class="field"><label>Tools & software you use regularly</label><textarea id="f-tools"></textarea></div>
+
+      <label>Education</label>
+      <div class="repeat-list" id="list-education"></div>
+      <button type="button" class="add-btn" data-add="education">+ Add education / certification</button>
+    </section>
+
+    <!-- 6. ENTREPRENEURSHIP -->
+    <section class="card" id="sec-business">
+      <h2><span class="num">6</span>Entrepreneurship & Business</h2>
+      <p class="desc">Ventures you've built, run, or are building.</p>
+      <label>Businesses / ventures</label>
+      <div class="repeat-list" id="list-business"></div>
+      <button type="button" class="add-btn" data-add="business">+ Add a business</button>
+
+      <div class="field" style="margin-top:16px;"><label>Entrepreneurial skill set</label><textarea id="f-entskills" placeholder="e.g. product, growth/marketing, fundraising, sales, ops, hiring"></textarea></div>
+      <div class="field"><label>Biggest lessons learned</label><textarea id="f-lessons"></textarea></div>
+      <div class="field"><label>What you're building or focused on right now</label><textarea id="f-currentfocus"></textarea></div>
+    </section>
+
+    <!-- 7. GOALS & NOTES -->
+    <section class="card" id="sec-goals">
+      <h2><span class="num">7</span>Goals & Notes</h2>
+      <p class="desc">Where you're headed, and anything else worth capturing.</p>
+      <div class="field"><label>Short-term goals (next 6–12 months)</label><textarea id="f-goals-short"></textarea></div>
+      <div class="field"><label>Long-term goals / vision</label><textarea id="f-goals-long"></textarea></div>
+      <div class="field"><label>How you'd like an AI assistant to work with you</label><textarea id="f-ai-instructions" placeholder="Tone, level of detail, what to check in on, pet peeves with assistants, etc."></textarea></div>
+      <div class="field"><label>Anything else worth knowing</label><textarea id="f-misc"></textarea></div>
+    </section>
+
+  </form>
+
+  <footer class="saved-note" id="savedNote"></footer>
+</main>
+
+<div id="toast"></div>
+
+<script>
+(function(){
+  const STORAGE_KEY = "aboutMeProfileForm_v1";
+
+  const repeatConfigs = {
+    kids: { fields:[["name","Name"],["age","Age"],["notes","Notes (personality, interests, school...)"]] },
+    siblings: { fields:[["name","Name"],["age","Age"],["notes","Notes (relationship, where they live/work...)"]] },
+    jobs: { fields:[["title","Job title"],["company","Company"],["dates","Dates (e.g. 2019–2022)"],["desc","What you did / key responsibilities"],["achievements","Key achievements"]] },
+    education: { fields:[["school","School / institution"],["degree","Degree / certification"],["dates","Dates"],["notes","Notes"]] },
+    business: { fields:[["name","Business name"],["industry","Industry"],["role","Your role"],["stage","Stage (idea / running / exited / paused)"],["desc","What it does / did"]] }
+  };
+
+  function makeRepeatItem(kind, data){
+    data = data || {};
+    const cfg = repeatConfigs[kind];
+    const wrap = document.createElement("div");
+    wrap.className = "repeat-item";
+    wrap.dataset.kind = kind;
+    let html = '<button type="button" class="remove">✕ remove</button><div class="grid single">';
+    cfg.fields.forEach(([key,label])=>{
+      const isLong = key==="desc" || key==="notes" || key==="achievements";
+      const val = (data[key]||"").replace(/"/g,'&quot;');
+      if(isLong){
+        html += `<div class="field"><label>${label}</label><textarea data-key="${key}">${data[key]||""}</textarea></div>`;
+      } else {
+        html += `<div class="field"><label>${label}</label><input type="text" data-key="${key}" value="${val}"></div>`;
+      }
+    });
+    html += '</div>';
+    wrap.innerHTML = html;
+    wrap.querySelector(".remove").addEventListener("click", ()=>{ wrap.remove(); updateProgress(); });
+    return wrap;
+  }
+
+  document.querySelectorAll("[data-add]").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      const kind = btn.dataset.add;
+      document.getElementById("list-"+kind).appendChild(makeRepeatItem(kind));
+      updateProgress();
+    });
+  });
+
+  function collectRepeats(kind){
+    const cfg = repeatConfigs[kind];
+    const items = [];
+    document.querySelectorAll(`#list-${kind} .repeat-item`).forEach(el=>{
+      const obj = {};
+      cfg.fields.forEach(([key])=>{
+        const input = el.querySelector(`[data-key="${key}"]`);
+        obj[key] = input ? input.value.trim() : "";
+      });
+      if(Object.values(obj).some(v=>v)) items.push(obj);
+    });
+    return items;
+  }
+
+  function collectSimpleFields(){
+    const data = {};
+    document.querySelectorAll('main [id^="f-"]').forEach(el=>{
+      data[el.id] = el.value ? el.value.trim() : "";
+    });
+    const risk = document.querySelector('input[name="risk"]:checked');
+    data["risk"] = risk ? risk.value : "";
+    return data;
+  }
+
+  function gatherAll(){
+    return {
+      fields: collectSimpleFields(),
+      kids: collectRepeats("kids"),
+      siblings: collectRepeats("siblings"),
+      jobs: collectRepeats("jobs"),
+      education: collectRepeats("education"),
+      business: collectRepeats("business")
+    };
+  }
+
+  function updateProgress(){
+    const all = gatherAll();
+    const simpleTotal = Object.keys(all.fields).length;
+    const simpleFilled = Object.values(all.fields).filter(v=>v).length;
+    const repeatFilled = all.kids.length + all.siblings.length + all.jobs.length + all.education.length + all.business.length;
+    const pct = Math.min(100, Math.round(((simpleFilled + repeatFilled) / (simpleTotal + 5)) * 100));
+    document.getElementById("progressBar").style.width = pct + "%";
+  }
+
+  function saveToStorage(silent){
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(gatherAll()));
+    if(!silent) showToast("Progress saved in this browser.");
+    document.getElementById("savedNote").textContent = "Last saved: " + new Date().toLocaleString();
+  }
+
+  function loadFromStorage(){
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return;
+    try{
+      const data = JSON.parse(raw);
+      Object.entries(data.fields||{}).forEach(([id,val])=>{
+        if(id === "f-risk") return;
+        const el = document.getElementById(id);
+        if(el) el.value = val;
+      });
+      if(data.fields && data.fields.risk){
+        const r = document.querySelector(`input[name="risk"][value="${data.fields.risk}"]`);
+        if(r) r.checked = true;
+      }
+      ["kids","siblings","jobs","education","business"].forEach(kind=>{
+        (data[kind]||[]).forEach(item=>{
+          document.getElementById("list-"+kind).appendChild(makeRepeatItem(kind, item));
+        });
+      });
+      updateProgress();
+    }catch(e){ console.warn("Could not restore saved data", e); }
+  }
+
+  function showToast(msg){
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    setTimeout(()=>t.classList.remove("show"), 2200);
+  }
+
+  function esc(v){ return (v||"").toString(); }
+
+  function listBlock(items, renderer){
+    if(!items.length) return "";
+    return items.map(renderer).join("\n\n");
+  }
+
+  function buildMarkdown(){
+    const d = gatherAll();
+    const f = d.fields;
+    const name = f["f-name"] || "Unnamed";
+    const today = new Date().toISOString().slice(0,10);
+
+    let md = "---\n";
+    md += `title: "About ${esc(name)}"\n`;
+    md += `aliases: ["${esc(name)}"${f["f-nickname"] ? `, "${esc(f["f-nickname"])}"` : ""}]\n`;
+    md += `tags: [profile, about-me, personal-context]\n`;
+    md += `created: ${today}\n`;
+    md += `updated: ${today}\n`;
+    md += "---\n\n";
+
+    md += `# About ${esc(name)}\n\n`;
+    if(f["f-summary"]) md += `> ${esc(f["f-summary"])}\n\n`;
+
+    md += "## Identity\n";
+    md += `- **Name:** ${esc(f["f-name"])}${f["f-nickname"] ? ` (goes by "${esc(f["f-nickname"])}")` : ""}\n`;
+    if(f["f-age"]) md += `- **Age:** ${esc(f["f-age"])}\n`;
+    if(f["f-birthday"]) md += `- **Birthday:** ${esc(f["f-birthday"])}\n`;
+    if(f["f-location"]) md += `- **Location:** ${esc(f["f-location"])}\n`;
+    if(f["f-hometown"]) md += `- **From:** ${esc(f["f-hometown"])}\n`;
+    if(f["f-languages"]) md += `- **Languages:** ${esc(f["f-languages"])}\n`;
+    if(f["f-timezone"]) md += `- **Timezone:** ${esc(f["f-timezone"])}\n`;
+    md += "\n";
+
+    md += "## Family & Relationships\n";
+    if(f["f-relstatus"]) md += `- **Relationship status:** ${esc(f["f-relstatus"])}\n`;
+    if(f["f-partner"]) md += `- **Partner/spouse:** ${esc(f["f-partner"])}\n`;
+    md += "\n";
+    if(d.kids.length){
+      md += "**Children:**\n";
+      md += listBlock(d.kids, k => `- **${esc(k.name)||"Child"}**${k.age ? ` (age ${esc(k.age)})` : ""}${k.notes ? ` — ${esc(k.notes)}` : ""}`) + "\n\n";
+    }
+    if(d.siblings.length){
+      md += "**Siblings:**\n";
+      md += listBlock(d.siblings, s => `- **${esc(s.name)||"Sibling"}**${s.age ? ` (age ${esc(s.age)})` : ""}${s.notes ? ` — ${esc(s.notes)}` : ""}`) + "\n\n";
+    }
+    if(f["f-parents"]) md += `**Parents / family background:** ${esc(f["f-parents"])}\n\n`;
+    if(f["f-otherpeople"]) md += `**Other important people:** ${esc(f["f-otherpeople"])}\n\n`;
+
+    md += "## Preferences & Values\n";
+    if(f["f-personality"]) md += `- **Personality:** ${esc(f["f-personality"])}\n`;
+    if(f["f-commstyle"]) md += `- **Preferred communication style:** ${esc(f["f-commstyle"])}\n`;
+    if(f["risk"]) md += `- **Risk appetite:** ${esc(f["risk"])}\n`;
+    md += "\n";
+    if(f["f-values"]) md += `**Core values:** ${esc(f["f-values"])}\n\n`;
+    if(f["f-hobbies"]) md += `**Hobbies & interests:** ${esc(f["f-hobbies"])}\n\n`;
+    if(f["f-dislikes"]) md += `**Dislikes / pet peeves:** ${esc(f["f-dislikes"])}\n\n`;
+    if(f["f-health"]) md += `**Health & routines:** ${esc(f["f-health"])}\n\n`;
+
+    md += "## Career & Work History\n";
+    if(f["f-currentrole"]) md += `**Current role:** ${esc(f["f-currentrole"])}\n\n`;
+    if(d.jobs.length){
+      md += listBlock(d.jobs, j => {
+        let s = `### ${esc(j.title)||"Role"}${j.company ? ` at ${esc(j.company)}` : ""}${j.dates ? ` (${esc(j.dates)})` : ""}\n`;
+        if(j.desc) s += `${esc(j.desc)}\n`;
+        if(j.achievements) s += `- Achievements: ${esc(j.achievements)}\n`;
+        return s;
+      }) + "\n\n";
+    }
+    if(f["f-highlights"]) md += `**Career highlights:** ${esc(f["f-highlights"])}\n\n`;
+    if(f["f-reputation"]) md += `**Known for:** ${esc(f["f-reputation"])}\n\n`;
+
+    md += "## Skills & Education\n";
+    if(f["f-hardskills"]) md += `**Technical / hard skills:** ${esc(f["f-hardskills"])}\n\n`;
+    if(f["f-softskills"]) md += `**Soft skills:** ${esc(f["f-softskills"])}\n\n`;
+    if(f["f-tools"]) md += `**Tools & software:** ${esc(f["f-tools"])}\n\n`;
+    if(d.education.length){
+      md += listBlock(d.education, e => `- **${esc(e.degree)||"Program"}**, ${esc(e.school)||""}${e.dates ? ` (${esc(e.dates)})` : ""}${e.notes ? ` — ${esc(e.notes)}` : ""}`) + "\n\n";
+    }
+
+    md += "## Entrepreneurship & Business\n";
+    if(d.business.length){
+      md += listBlock(d.business, b => {
+        let s = `### ${esc(b.name)||"Venture"}${b.industry ? ` — ${esc(b.industry)}` : ""}\n`;
+        if(b.role) s += `- Role: ${esc(b.role)}\n`;
+        if(b.stage) s += `- Stage: ${esc(b.stage)}\n`;
+        if(b.desc) s += `${esc(b.desc)}\n`;
+        return s;
+      }) + "\n\n";
+    }
+    if(f["f-entskills"]) md += `**Entrepreneurial skill set:** ${esc(f["f-entskills"])}\n\n`;
+    if(f["f-lessons"]) md += `**Biggest lessons learned:** ${esc(f["f-lessons"])}\n\n`;
+    if(f["f-currentfocus"]) md += `**Current focus:** ${esc(f["f-currentfocus"])}\n\n`;
+
+    md += "## Goals & Notes\n";
+    if(f["f-goals-short"]) md += `**Short-term goals:** ${esc(f["f-goals-short"])}\n\n`;
+    if(f["f-goals-long"]) md += `**Long-term goals / vision:** ${esc(f["f-goals-long"])}\n\n`;
+    if(f["f-ai-instructions"]) md += `**How AI assistants should work with me:** ${esc(f["f-ai-instructions"])}\n\n`;
+    if(f["f-misc"]) md += `**Other notes:** ${esc(f["f-misc"])}\n\n`;
+
+    return md;
+  }
+
+  function downloadMarkdown(){
+    const md = buildMarkdown();
+    const nameField = document.getElementById("f-name").value.trim();
+    const fname = (nameField ? nameField.replace(/[^a-z0-9]+/gi,"-").toLowerCase() : "about-me") + ".md";
+    const blob = new Blob([md], {type:"text/markdown;charset=utf-8"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = fname;
+    document.body.appendChild(a); a.click(); a.remove();
+    URL.revokeObjectURL(url);
+    showToast("Exported " + fname + " — drop it into your Obsidian vault.");
+    saveToStorage(true);
+  }
+
+  document.getElementById("btnSave").addEventListener("click", ()=>saveToStorage(false));
+  document.getElementById("btnExport").addEventListener("click", downloadMarkdown);
+  document.getElementById("btnClear").addEventListener("click", ()=>{
+    if(confirm("Clear all fields? This cannot be undone.")){
+      localStorage.removeItem(STORAGE_KEY);
+      location.reload();
+    }
+  });
+
+  document.addEventListener("input", ()=>{ updateProgress(); }, {passive:true});
+
+  // autosave every 20s
+  setInterval(()=>saveToStorage(true), 20000);
+
+  loadFromStorage();
+  updateProgress();
+})();
+</script>
+
+</body>
+</html>
