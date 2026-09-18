@@ -289,3 +289,11 @@ Everything inserted into the AFRISHIELD Obsidian vault so far, in one place. (Th
 - `Benji's Evolving brain/` — empty, reserved
 
 - `files.zip` — original bundled project files
+
+---
+
+## Integrations Update — 2026-09-18
+
+- **Zapier now connected** — gives read access to **Outlook** and **SalesBlink** activity data, per Ben.
+- Not yet wired into this Claude Code session's own tool list as of this entry — no Zapier/Outlook/SalesBlink MCP tools were available here today, so no data was pulled from them yet. Next session/connector refresh should confirm they show up and start including them in data pulls (e.g. cold-email tracking via SalesBlink, inbox activity via Outlook).
+- Logged here in lieu of a dedicated ops vault: a search of all 10 `benji4563` GitHub repos on 2026-09-18 found no `00 Knowledge/second-brain/` folder (weekly-review-template.md, content-calendar.md, cold-email-tracker.md, web-app-launch-tracker.md, client-status.md, reviews/) anywhere — see the "Built and delivered, but NOT yet dragged into this live vault" note above re: `AfriShield-Ops-Vault.zip`. That ops vault likely still needs to be created/dragged in before weekly reviews can write structured trackers rather than log entries like this one.
