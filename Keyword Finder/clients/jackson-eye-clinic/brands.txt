@@ -1,0 +1,7 @@
+# Non-target brands dropped from Jackson Eye Clinic keyword runs (one per line).
+# Starter list: confirm the local competitors with the clinic and add them here.
+lapaire
+bronze eye care
+niss optic
+niss optique
+clairis

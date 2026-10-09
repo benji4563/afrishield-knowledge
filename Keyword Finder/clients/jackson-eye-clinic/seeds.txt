@@ -1,0 +1,17 @@
+# Jackson Eye Clinic — keyword seeds (market: Cameroon, French first, English second)
+# Source: services list in questionnaire-answers-2026-10-07.md.
+# Kept here, not in the client folder, because that folder has no git repository.
+# Volumes in Cameroon are small, so lower the volume floor. Run from this folder, once per language:
+#   python ../../keyword_orchestrator.py --seeds-file seeds.txt --brands-file brands.txt --country cm --lang fr --min-volume 10 --quick-win-volume 20 --high-volume 100 --out-dir output --save-raw --prefix jackson_fr
+# Then check who ranks on page one for the top 20 (about $0.09):
+#   python ../../serp_competition.py --input output/jackson_fr_verified.csv --top 20 --country cm --lang fr --own-domain jacksoneyeclinic.com
+opticien douala
+ophtalmologue douala
+clinique des yeux douala
+lunettes de vue douala
+prix lunettes de vue
+examen de la vue
+dépistage glaucome
+eye clinic douala
+optician douala
+eye test douala
