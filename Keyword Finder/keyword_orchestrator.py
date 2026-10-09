@@ -108,6 +108,9 @@ NOISE_RULES: dict[str, list[str]] = {
         r"\binternships?\b", r"\brecruit(ment|ing|er)?\b", r"\bsalar(y|ies)\b",
         r"\bwork from home\b", r"\bresume\b", r"\bjob description\b", r"\bglassdoor\b",
         r"\bindeed\b",
+        # French
+        r"\bemplois?\b", r"\brecrutements?\b", r"\bsalaires?\b", r"\bstages?\b",
+        r"\bformations?\b", r"\bconcours\b", r"\bbts\b", r"\bfiche m[ée]tier\b",
     ],
     "free_download_piracy": [
         r"\bfree download\b", r"\bdownload free\b", r"\bcrack(ed)?\b", r"\bkeygen\b",
@@ -122,6 +125,7 @@ NOISE_RULES: dict[str, list[str]] = {
         r"\blog ?in\b", r"\bsign ?in\b", r"\bsign ?on\b", r"\bportal\b",
         r"\bmy account\b", r"\bpassword reset\b", r"\bforgot password\b",
         r"\bcustomer (service )?(phone )?number\b", r"\bphone number\b",
+        r"\bconnexion\b", r"\bse connecter\b", r"\bmon compte\b", r"\bmot de passe\b",
     ],
     "other_noise": [
         r"\bwallpapers?\b", r"\bmemes?\b", r"\blyrics\b", r"\bporn\b", r"\bxxx\b",
@@ -148,18 +152,29 @@ INTENT_RULES: list[tuple[str, list[str]]] = [
         r"\bcoupon\b", r"\bdeal(s)?\b", r"\bfor sale\b", r"\bsubscribe\b",
         r"\bsubscription\b", r"\bfree trial\b", r"\bservices?\b", r"\bcompany\b",
         r"\bagency\b", r"\bfirm\b", r"\bconsultant\b", r"\bin [a-z]+( [a-z]+)?$",
+        # French
+        r"\bprix\b", r"\btarifs?\b", r"\bco[uû]ts?\b", r"\bcombien\b", r"\bdevis\b",
+        r"\bachet(er|ez)\b", r"\bachat\b", r"\bcommander\b", r"\bpas cher\b",
+        r"\bmoins ch[eè]r(e|es|s)?\b", r"\bpromo(tion)?s?\b", r"\brendez[ -]vous\b",
+        r"\bpr[eè]s de (moi|chez moi)\b", r"\b[àa] proximit[ée]\b",
     ]),
     ("Commercial", [
         r"\bbest\b", r"\btop\b", r"\bvs\.?\b", r"\bversus\b", r"\breviews?\b",
         r"\bcompar(e|ison)\b", r"\balternatives?\b", r"\brated\b", r"\bpros and cons\b",
         r"\baffordable\b", r"\brecommended\b", r"\bsoftware\b", r"\btools?\b",
         r"\bapps?\b", r"\bplatforms?\b", r"\bproviders?\b", r"\bfeatures\b",
+        # French
+        r"\bmeilleur(e|es|s)?\b", r"\bcomparatif\b", r"\bcomparaison\b", r"\bavis\b",
     ]),
     ("Informational", [
         r"^(how|what|why|when|where|who|which|is|are|can|does|do|should)\b",
         r"\bguide\b", r"\btutorial\b", r"\btips\b", r"\bmeaning\b", r"\bdefinition\b",
         r"\bdefine\b", r"\bexamples?\b", r"\bideas\b", r"\bexplained\b", r"\bbenefits\b",
         r"\btypes of\b", r"\bchecklist\b", r"\btemplate\b", r"\bsteps\b",
+        # French
+        r"^(comment|pourquoi|quand|o[uù]|quel(le)?s?|qu'?est|c'?est quoi|est[ -]ce que|peut[ -]on)\b",
+        r"\bconseils\b", r"\bd[ée]finition\b", r"\bsignification\b", r"\bsympt[oô]mes?\b",
+        r"\bcauses?\b",
     ]),
 ]
 INTENT_WEIGHT = {"Transactional": 1.0, "Commercial": 0.85, "Informational": 0.6}
